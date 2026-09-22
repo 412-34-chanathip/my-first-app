@@ -203,7 +203,7 @@ st.session_state.ans4_val = ans4
 st.session_state.ans5_val = ans5
 st.session_state.ans6_val = ans6
 st.session_state.ans7_val = ans7
-st.session_state.ans8_val = ans2
+st.session_state.ans8_val = ans8
 st.session_state.ans9_val = ans9
 st.session_state.ans10_val = ans10
 
