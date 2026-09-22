@@ -46,7 +46,7 @@ def reset_game():
 # 📌 ฟังก์ชัน MessageBox (Dialog)
 # ----------------------------------------------------
 @st.dialog("📊 สรุปผลการเล่นเกม")
-def show_result_dialog(ans1, ans2,ans3, ans4,ans5, ans6,ans7, ans8,ans9, ans10):
+def show_result_dialog(ans1, ans2, ans3, ans4, ans5, ans6, ans7, ans8, ans9, ans10):
     st.balloons()
     score = 0
 
@@ -74,58 +74,62 @@ def show_result_dialog(ans1, ans2,ans3, ans4,ans5, ans6,ans7, ans8,ans9, ans10):
         score += 1
     else:
         st.error(f"❌ ข้อ 2: ยังไม่ถูกต้อง (คุณตอบ '{u_ans2}')")
+    
     # ตรวจข้อ 3
     if u_ans3 == "50":
-        st.success("✅ ข้อ 1: ถูกต้อง")
+        st.success("✅ ข้อ 3: ถูกต้อง")
         score += 1
     else:
-        st.error(f"❌ ข้อ 1: ยังไม่ถูกต้อง (คุณตอบ '{u_ans3}')")
+        st.error(f"❌ ข้อ 3: ยังไม่ถูกต้อง (คุณตอบ '{u_ans3}')")
 
     # ตรวจข้อ 4
     if u_ans4 == "99":
-        st.success("✅ ข้อ 2: ถูกต้อง")
+        st.success("✅ ข้อ 4: ถูกต้อง")
         score += 1
     else:
-        st.error(f"❌ ข้อ 2: ยังไม่ถูกต้อง (คุณตอบ '{u_ans4}')")
-     # ตรวจข้อ 5
+        st.error(f"❌ ข้อ 4: ยังไม่ถูกต้อง (คุณตอบ '{u_ans4}')")
+     
+    # ตรวจข้อ 5
     if u_ans5 == "74":
-        st.success("✅ ข้อ 1: ถูกต้อง")
+        st.success("✅ ข้อ 5: ถูกต้อง")
         score += 1
     else:
-        st.error(f"❌ ข้อ 1: ยังไม่ถูกต้อง (คุณตอบ '{u_ans5}')")
+        st.error(f"❌ ข้อ 5: ยังไม่ถูกต้อง (คุณตอบ '{u_ans5}')")
 
     # ตรวจข้อ 6
     if u_ans6 == "44":
-        st.success("✅ ข้อ 2: ถูกต้อง")
+        st.success("✅ ข้อ 6: ถูกต้อง")
         score += 1
     else:
-        st.error(f"❌ ข้อ 2: ยังไม่ถูกต้อง (คุณตอบ '{u_ans6}')")
+        st.error(f"❌ ข้อ 6: ยังไม่ถูกต้อง (คุณตอบ '{u_ans6}')")
+    
     # ตรวจข้อ 7
     if u_ans7 == "35":
-        st.success("✅ ข้อ 1: ถูกต้อง")
+        st.success("✅ ข้อ 7: ถูกต้อง")
         score += 1
     else:
-        st.error(f"❌ ข้อ 1: ยังไม่ถูกต้อง (คุณตอบ '{u_ans7}')")
+        st.error(f"❌ ข้อ 7: ยังไม่ถูกต้อง (คุณตอบ '{u_ans7}')")
 
     # ตรวจข้อ 8
     if u_ans8 == "101":
-        st.success("✅ ข้อ 2: ถูกต้อง")
+        st.success("✅ ข้อ 8: ถูกต้อง")
         score += 1
     else:
-        st.error(f"❌ ข้อ 2: ยังไม่ถูกต้อง (คุณตอบ '{u_ans8}')")
+        st.error(f"❌ ข้อ 8: ยังไม่ถูกต้อง (คุณตอบ '{u_ans8}')")
+    
     # ตรวจข้อ 9
     if u_ans9 == "20":
-        st.success("✅ ข้อ 1: ถูกต้อง")
+        st.success("✅ ข้อ 9: ถูกต้อง")
         score += 1
     else:
-        st.error(f"❌ ข้อ 1: ยังไม่ถูกต้อง (คุณตอบ '{u_ans9}')")
+        st.error(f"❌ ข้อ 9: ยังไม่ถูกต้อง (คุณตอบ '{u_ans9}')")
 
     # ตรวจข้อ 10
     if u_ans10 == "57":
-        st.success("✅ ข้อ 2: ถูกต้อง")
+        st.success("✅ ข้อ 10: ถูกต้อง")
         score += 1
     else:
-        st.error(f"❌ ข้อ 2: ยังไม่ถูกต้อง (คุณตอบ '{u_ans10}')")
+        st.error(f"❌ ข้อ 10: ยังไม่ถูกต้อง (คุณตอบ '{u_ans10}')")
     
    
     st.info(f"🏆 ได้คะแนนรวม: {score} คะแนน")
