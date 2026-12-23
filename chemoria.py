@@ -2,7 +2,6 @@
 import streamlit as st
 import random
 import time
-from streamlit_autorefresh import st_autorefresh
 
 st.set_page_config(
     page_title="Chemistry Match",
@@ -10,7 +9,7 @@ st.set_page_config(
     layout="centered"
 )
 
-# ---------------- ข้อมูลธาตุ ----------------
+# ---------------- ข้อมูลธาตุ 20 ตัวแรก ----------------
 
 ELEMENTS = [
     ("H", "Hydrogen", 1),
@@ -35,45 +34,53 @@ ELEMENTS = [
     ("Ca", "Calcium", 40)
 ]
 
-TOTAL = 10
+TOTAL_QUESTIONS = 10
 POINTS = 10
 
-# ---------------- ตกแต่ง ----------------
+# ---------------- CSS ----------------
 
 st.markdown("""
 <style>
 .stApp {
-    background: linear-gradient(135deg,#d9f0ff,#eadfff);
+    background: linear-gradient(135deg, #d9f0ff, #eadfff);
 }
 h1 {
     color: #1260bd;
     text-align: center;
 }
-.question {
+.question-box {
     background: #d6edff;
     border: 4px solid #3b91df;
     border-radius: 20px;
     padding: 30px;
     text-align: center;
+    margin: 20px 0;
+}
+.question-text {
     font-size: 55px;
     font-weight: bold;
     color: #17366b;
-    margin: 20px 0;
 }
-.result {
+.result-box {
     background: #e6f6ff;
     border-radius: 18px;
     padding: 20px;
 }
+div.stButton > button {
+    border-radius: 14px;
+    min-height: 55px;
+    font-weight: bold;
+}
 </style>
 """, unsafe_allow_html=True)
 
-# ---------------- เริ่มต้นระบบ ----------------
+
+# ---------------- เริ่มต้น Session ----------------
 
 def initialize():
     defaults = {
         "screen": "menu",
-        "mode": "",
+        "mode": "symbol",
         "questions": [],
         "current": 0,
         "score": 0,
@@ -81,7 +88,7 @@ def initialize():
         "wrong": 0,
         "answered": False,
         "selected": None,
-        "start_time": None,
+        "start_time": 0,
         "final_time": 0,
         "options": []
     }
@@ -102,7 +109,7 @@ def format_time(seconds):
     return f"{minutes:02d}:{secs:02d}"
 
 
-# ---------------- สุ่มคำตอบ ----------------
+# ---------------- สุ่มตัวเลือก ----------------
 
 def make_options():
     item = st.session_state.questions[
@@ -116,7 +123,6 @@ def make_options():
 
     choices = random.sample(others, 3)
     choices.append(item)
-
     random.shuffle(choices)
 
     st.session_state.options = choices
@@ -125,21 +131,18 @@ def make_options():
 # ---------------- เริ่มเกม ----------------
 
 def start_game(mode):
-
     pool = ELEMENTS[:]
 
-    # ป้องกันเลขมวลซ้ำในโหมด mass
+    # ตัดเลขมวลที่ซ้ำออกในโหมดเลขมวล
     if mode == "mass":
         unique = {}
-
         for element in pool:
             unique.setdefault(element[2], element)
-
         pool = list(unique.values())
 
     st.session_state.mode = mode
     st.session_state.questions = random.sample(
-        pool, TOTAL
+        pool, TOTAL_QUESTIONS
     )
 
     st.session_state.current = 0
@@ -148,20 +151,17 @@ def start_game(mode):
     st.session_state.wrong = 0
     st.session_state.answered = False
     st.session_state.selected = None
-
     st.session_state.start_time = time.time()
-
+    st.session_state.final_time = 0
     st.session_state.screen = "game"
 
     make_options()
-
     st.rerun()
 
 
 # ---------------- ตรวจคำตอบ ----------------
 
 def check_answer(name):
-
     if st.session_state.answered:
         return
 
@@ -173,79 +173,34 @@ def check_answer(name):
     st.session_state.answered = True
 
     if name == item[1]:
-
         st.session_state.score += POINTS
         st.session_state.correct += 1
-
     else:
-
         st.session_state.wrong += 1
 
 
 # ---------------- ข้อต่อไป ----------------
 
 def next_question():
-
     st.session_state.current += 1
     st.session_state.answered = False
     st.session_state.selected = None
 
-    if st.session_state.current >= TOTAL:
-
+    if st.session_state.current >= TOTAL_QUESTIONS:
         st.session_state.final_time = int(
             time.time() - st.session_state.start_time
         )
-
         st.session_state.screen = "result"
-
     else:
-
         make_options()
 
     st.rerun()
 
 
-# ==================================================
-#                    หน้าเมนู
-# ==================================================
+# ---------------- หน้าจอเกมพร้อมนาฬิกา ----------------
 
-if st.session_state.screen == "menu":
-
-    st.title("⚛️ Chemistry Match")
-
-    st.subheader("เกมจับคู่ธาตุเคมี")
-
-    st.write("สุ่มธาตุ 10 ตัวจาก 20 ธาตุแรก")
-
-    st.write("เลือกโหมดเกมที่ต้องการ")
-
-    if st.button(
-        "⚛️ จับคู่ตัวย่อธาตุ",
-        use_container_width=True
-    ):
-
-        start_game("symbol")
-
-    if st.button(
-        "🧪 จับคู่เลขมวล",
-        use_container_width=True
-    ):
-
-        start_game("mass")
-
-
-# ==================================================
-#                    หน้าเกม
-# ==================================================
-
-elif st.session_state.screen == "game":
-
-    # อัปเดตหน้าจอทุก 1 วินาที
-    if not st.session_state.answered:
-        st_autorefresh(
-            interval=1000,
-            key="game_timer"
-        )
+@st.fragment(run_every="1s")
+def game_screen():
 
     elapsed = int(
         time.time() - st.session_state.start_time
@@ -253,19 +208,15 @@ elif st.session_state.screen == "game":
 
     col1, col2, col3 = st.columns(3)
 
-    col1.metric(
-        "⏱ เวลา",
-        format_time(elapsed)
-    )
-
-    col2.metric(
-        "⭐ คะแนน",
-        st.session_state.score
-    )
-
+    col1.metric("⏱ เวลา", format_time(elapsed))
+    col2.metric("⭐ คะแนน", st.session_state.score)
     col3.metric(
         "ข้อ",
-        f"{st.session_state.current + 1}/{TOTAL}"
+        f"{st.session_state.current + 1}/{TOTAL_QUESTIONS}"
+    )
+
+    st.progress(
+        (st.session_state.current + 1) / TOTAL_QUESTIONS
     )
 
     item = st.session_state.questions[
@@ -273,23 +224,20 @@ elif st.session_state.screen == "game":
     ]
 
     if st.session_state.mode == "symbol":
-
         st.subheader("⚛️ จับคู่ตัวย่อธาตุ")
-
         st.write("เลือกชื่อธาตุที่ตรงกับตัวย่อ")
-
         question = item[0]
-
     else:
-
         st.subheader("🧪 จับคู่เลขมวล")
-
         st.write("เลือกชื่อธาตุที่ตรงกับเลขมวล")
-
         question = str(item[2])
 
     st.markdown(
-        f'<div class="question">{question}</div>',
+        f"""
+        <div class="question-box">
+            <div class="question-text">{question}</div>
+        </div>
+        """,
         unsafe_allow_html=True
     )
 
@@ -297,62 +245,80 @@ elif st.session_state.screen == "game":
 
     cols = st.columns(2)
 
-    for i, option in enumerate(
-        st.session_state.options
-    ):
-
+    for i, option in enumerate(st.session_state.options):
         with cols[i % 2]:
-
             if st.button(
                 option[1],
                 key=f"answer_{st.session_state.current}_{i}",
                 use_container_width=True,
                 disabled=st.session_state.answered
             ):
-
                 check_answer(option[1])
                 st.rerun()
 
-    # แสดงผลการตอบ
-
     if st.session_state.answered:
-
         if st.session_state.selected == item[1]:
-
             st.success("✅ ถูกต้อง! +10 คะแนน")
-
         else:
+            st.error(f"❌ คำตอบที่ถูกต้องคือ {item[1]}")
 
-            st.error(
-                f"❌ คำตอบที่ถูกต้องคือ {item[1]}"
-            )
+        label = (
+            "🏆 ดูผลคะแนน"
+            if st.session_state.current == TOTAL_QUESTIONS - 1
+            else "ข้อต่อไป ➜"
+        )
 
-        if st.button(
-            "ข้อต่อไป ➜",
-            type="primary",
-            use_container_width=True
-        ):
-
+        if st.button(label, type="primary", use_container_width=True):
             next_question()
 
     if st.button("🏠 กลับเมนู"):
-
         st.session_state.screen = "menu"
         st.rerun()
 
 
 # ==================================================
-#                    หน้าสรุปผล
+# หน้าหลัก
 # ==================================================
+
+st.title("⚛️ Chemistry Match")
+st.caption("เกมจับคู่ธาตุเคมี")
+
+
+# ---------------- เมนู ----------------
+
+if st.session_state.screen == "menu":
+
+    st.subheader("เลือกหมวดเกมที่ต้องการเล่น")
+    st.write("สุ่มธาตุ 10 ตัวจาก 20 ธาตุแรก")
+
+    if st.button(
+        "⚛️ จับคู่ตัวย่อธาตุ",
+        use_container_width=True
+    ):
+        start_game("symbol")
+
+    if st.button(
+        "🧪 จับคู่เลขมวล",
+        use_container_width=True
+    ):
+        start_game("mass")
+
+
+# ---------------- เกม ----------------
+
+elif st.session_state.screen == "game":
+
+    game_screen()
+
+
+# ---------------- สรุปผล ----------------
 
 elif st.session_state.screen == "result":
 
-    st.title("🏆 จบเกมแล้ว!")
-
-    st.subheader("สรุปผลการเล่น")
+    st.subheader("🏆 จบเกมแล้ว!")
 
     st.markdown(
-        '<div class="result">',
+        '<div class="result-box">',
         unsafe_allow_html=True
     )
 
@@ -380,13 +346,11 @@ elif st.session_state.screen == "result":
         "🔄 เล่นอีกครั้ง",
         use_container_width=True
     ):
-
         start_game(st.session_state.mode)
 
     if st.button(
         "🏠 กลับไปเลือกโหมด",
         use_container_width=True
     ):
-
         st.session_state.screen = "menu"
         st.rerun()
