@@ -9,7 +9,9 @@ st.set_page_config(
     layout="centered"
 )
 
-# ---------------- ข้อมูลธาตุ 20 ตัวแรก ----------------
+# =====================================
+# ข้อมูลธาตุ 20 ตัวแรก
+# =====================================
 
 ELEMENTS = [
     ("H", "Hydrogen", 1),
@@ -34,50 +36,211 @@ ELEMENTS = [
     ("Ca", "Calcium", 40)
 ]
 
-TOTAL_QUESTIONS = 10
-POINTS = 10
+# =====================================
+# ข้อมูลสมบัติของธาตุ
+# =====================================
 
-# ---------------- CSS ----------------
+ELEMENT_INFO = {
+    "H": {
+        "type": "อโลหะ",
+        "state": "ก๊าซ",
+        "color": "ไม่มีสี",
+        "property": "เป็นธาตุที่เบาที่สุด ติดไฟได้ และเป็นองค์ประกอบของน้ำ",
+        "use": "ใช้ผลิตแอมโมเนียและเป็นเชื้อเพลิง"
+    },
+    "He": {
+        "type": "ก๊าซมีตระกูล",
+        "state": "ก๊าซ",
+        "color": "ไม่มีสี",
+        "property": "มีความเฉื่อยทางเคมี ไม่ติดไฟ และมีความหนาแน่นต่ำ",
+        "use": "ใช้เติมลูกโป่งและใช้ในระบบทำความเย็น"
+    },
+    "Li": {
+        "type": "โลหะแอลคาไล",
+        "state": "ของแข็ง",
+        "color": "สีเงิน",
+        "property": "เป็นโลหะที่เบามากและทำปฏิกิริยากับน้ำ",
+        "use": "ใช้ผลิตแบตเตอรี่ลิเทียม"
+    },
+    "Be": {
+        "type": "โลหะแอลคาไลน์เอิร์ท",
+        "state": "ของแข็ง",
+        "color": "สีเทาเงิน",
+        "property": "แข็ง น้ำหนักเบา และมีจุดหลอมเหลวสูง",
+        "use": "ใช้ในวัสดุผสมสำหรับอากาศยาน"
+    },
+    "B": {
+        "type": "กึ่งโลหะ",
+        "state": "ของแข็ง",
+        "color": "น้ำตาลดำ",
+        "property": "มีสมบัติระหว่างโลหะและอโลหะ",
+        "use": "ใช้ผลิตแก้วทนความร้อน"
+    },
+    "C": {
+        "type": "อโลหะ",
+        "state": "ของแข็ง",
+        "color": "ดำหรือใส",
+        "property": "มีหลายรูปแบบ เช่น เพชรและแกรไฟต์",
+        "use": "เป็นองค์ประกอบสำคัญของสิ่งมีชีวิต"
+    },
+    "N": {
+        "type": "อโลหะ",
+        "state": "ก๊าซ",
+        "color": "ไม่มีสี",
+        "property": "เป็นองค์ประกอบประมาณ 78% ของอากาศ",
+        "use": "ใช้ผลิตปุ๋ยและแอมโมเนีย"
+    },
+    "O": {
+        "type": "อโลหะ",
+        "state": "ก๊าซ",
+        "color": "ไม่มีสี",
+        "property": "จำเป็นต่อการหายใจและช่วยในการเผาไหม้",
+        "use": "ใช้ทางการแพทย์และอุตสาหกรรม"
+    },
+    "F": {
+        "type": "ฮาโลเจน",
+        "state": "ก๊าซ",
+        "color": "เหลืองอ่อน",
+        "property": "มีปฏิกิริยาทางเคมีสูงมาก",
+        "use": "สารประกอบฟลูออไรด์ใช้ในผลิตภัณฑ์ดูแลฟัน"
+    },
+    "Ne": {
+        "type": "ก๊าซมีตระกูล",
+        "state": "ก๊าซ",
+        "color": "ไม่มีสี",
+        "property": "เฉื่อยทางเคมีและให้แสงสีส้มแดงเมื่อถูกกระตุ้น",
+        "use": "ใช้ในป้ายไฟนีออน"
+    },
+    "Na": {
+        "type": "โลหะแอลคาไล",
+        "state": "ของแข็ง",
+        "color": "สีเงิน",
+        "property": "เป็นโลหะอ่อนและทำปฏิกิริยากับน้ำอย่างรุนแรง",
+        "use": "สารประกอบโซเดียมใช้ทำเกลือแกง"
+    },
+    "Mg": {
+        "type": "โลหะแอลคาไลน์เอิร์ท",
+        "state": "ของแข็ง",
+        "color": "สีเงิน",
+        "property": "น้ำหนักเบาและเผาไหม้ให้แสงสีขาวสว่าง",
+        "use": "ใช้ผลิตโลหะผสมน้ำหนักเบา"
+    },
+    "Al": {
+        "type": "โลหะ",
+        "state": "ของแข็ง",
+        "color": "สีเงิน",
+        "property": "น้ำหนักเบา นำไฟฟ้าและทนการกัดกร่อน",
+        "use": "ใช้ทำกระป๋องและเครื่องบิน"
+    },
+    "Si": {
+        "type": "กึ่งโลหะ",
+        "state": "ของแข็ง",
+        "color": "เทาเข้ม",
+        "property": "เป็นสารกึ่งตัวนำไฟฟ้า",
+        "use": "ใช้ผลิตชิปคอมพิวเตอร์และแผงโซลาร์เซลล์"
+    },
+    "P": {
+        "type": "อโลหะ",
+        "state": "ของแข็ง",
+        "color": "มีหลายรูปแบบ",
+        "property": "มีหลายอัญรูป เช่น ฟอสฟอรัสขาวและแดง",
+        "use": "ใช้ผลิตปุ๋ย"
+    },
+    "S": {
+        "type": "อโลหะ",
+        "state": "ของแข็ง",
+        "color": "เหลือง",
+        "property": "เป็นของแข็งเปราะและไม่ละลายน้ำ",
+        "use": "ใช้ผลิตกรดซัลฟิวริก"
+    },
+    "Cl": {
+        "type": "ฮาโลเจน",
+        "state": "ก๊าซ",
+        "color": "เหลืองอมเขียว",
+        "property": "มีปฏิกิริยาสูง เป็นพิษ และมีกลิ่นฉุน",
+        "use": "สารประกอบคลอรีนใช้ฆ่าเชื้อในน้ำ"
+    },
+    "Ar": {
+        "type": "ก๊าซมีตระกูล",
+        "state": "ก๊าซ",
+        "color": "ไม่มีสี",
+        "property": "มีความเฉื่อยทางเคมี",
+        "use": "ใช้ในหลอดไฟและงานเชื่อม"
+    },
+    "K": {
+        "type": "โลหะแอลคาไล",
+        "state": "ของแข็ง",
+        "color": "สีเงิน",
+        "property": "เป็นโลหะอ่อนและทำปฏิกิริยากับน้ำอย่างรุนแรง",
+        "use": "สารประกอบโพแทสเซียมใช้ทำปุ๋ย"
+    },
+    "Ca": {
+        "type": "โลหะแอลคาไลน์เอิร์ท",
+        "state": "ของแข็ง",
+        "color": "สีเทาเงิน",
+        "property": "เป็นองค์ประกอบสำคัญของกระดูกและฟัน",
+        "use": "สารประกอบแคลเซียมใช้ทำปูนซีเมนต์"
+    }
+}
+
+TOTAL = 10
+
+# =====================================
+# ตกแต่งเว็บไซต์
+# =====================================
 
 st.markdown("""
 <style>
 .stApp {
-    background: linear-gradient(135deg, #d9f0ff, #eadfff);
+    background: linear-gradient(135deg,#d9f0ff,#eadfff);
 }
+
 h1 {
     color: #1260bd;
     text-align: center;
 }
-.question-box {
-    background: #d6edff;
-    border: 4px solid #3b91df;
-    border-radius: 20px;
-    padding: 30px;
-    text-align: center;
-    margin: 20px 0;
+
+h2, h3 {
+    color: #245b9b;
 }
-.question-text {
+
+.element-card {
+    background: #d6edff;
+    border: 3px solid #3b91df;
+    border-radius: 20px;
+    padding: 25px;
+    text-align: center;
+    margin: 15px 0;
+}
+
+.element-symbol {
     font-size: 55px;
     font-weight: bold;
     color: #17366b;
 }
-.result-box {
-    background: #e6f6ff;
-    border-radius: 18px;
-    padding: 20px;
+
+.info-card {
+    background: #ffffff;
+    border-radius: 15px;
+    padding: 18px;
+    margin: 10px 0;
+    border: 1px solid #c8dcf5;
 }
+
 div.stButton > button {
     border-radius: 14px;
-    min-height: 55px;
+    min-height: 50px;
     font-weight: bold;
 }
 </style>
 """, unsafe_allow_html=True)
 
-
-# ---------------- เริ่มต้น Session ----------------
+# =====================================
+# ระบบ Session
+# =====================================
 
 def initialize():
+
     defaults = {
         "screen": "menu",
         "mode": "symbol",
@@ -101,17 +264,20 @@ def initialize():
 initialize()
 
 
-# ---------------- ฟังก์ชันเวลา ----------------
+# =====================================
+# ฟังก์ชันพื้นฐาน
+# =====================================
 
 def format_time(seconds):
+
     minutes = seconds // 60
     secs = seconds % 60
+
     return f"{minutes:02d}:{secs:02d}"
 
 
-# ---------------- สุ่มตัวเลือก ----------------
-
 def make_options():
+
     item = st.session_state.questions[
         st.session_state.current
     ]
@@ -123,26 +289,33 @@ def make_options():
 
     choices = random.sample(others, 3)
     choices.append(item)
+
     random.shuffle(choices)
 
     st.session_state.options = choices
 
 
-# ---------------- เริ่มเกม ----------------
+# =====================================
+# เริ่มเกม
+# =====================================
 
 def start_game(mode):
+
     pool = ELEMENTS[:]
 
-    # ตัดเลขมวลที่ซ้ำออกในโหมดเลขมวล
     if mode == "mass":
+
         unique = {}
+
         for element in pool:
             unique.setdefault(element[2], element)
+
         pool = list(unique.values())
 
     st.session_state.mode = mode
+
     st.session_state.questions = random.sample(
-        pool, TOTAL_QUESTIONS
+        pool, TOTAL
     )
 
     st.session_state.current = 0
@@ -151,17 +324,22 @@ def start_game(mode):
     st.session_state.wrong = 0
     st.session_state.answered = False
     st.session_state.selected = None
+
     st.session_state.start_time = time.time()
-    st.session_state.final_time = 0
+
     st.session_state.screen = "game"
 
     make_options()
+
     st.rerun()
 
 
-# ---------------- ตรวจคำตอบ ----------------
+# =====================================
+# ตรวจคำตอบ
+# =====================================
 
 def check_answer(name):
+
     if st.session_state.answered:
         return
 
@@ -173,50 +351,182 @@ def check_answer(name):
     st.session_state.answered = True
 
     if name == item[1]:
-        st.session_state.score += POINTS
+
+        st.session_state.score += 10
         st.session_state.correct += 1
+
     else:
+
         st.session_state.wrong += 1
 
 
-# ---------------- ข้อต่อไป ----------------
+# =====================================
+# ข้อต่อไป
+# =====================================
 
 def next_question():
+
     st.session_state.current += 1
     st.session_state.answered = False
     st.session_state.selected = None
 
-    if st.session_state.current >= TOTAL_QUESTIONS:
+    if st.session_state.current >= TOTAL:
+
         st.session_state.final_time = int(
             time.time() - st.session_state.start_time
         )
+
         st.session_state.screen = "result"
+
     else:
+
         make_options()
 
     st.rerun()
 
 
-# ---------------- หน้าจอเกมพร้อมนาฬิกา ----------------
+# =====================================
+# ระบบจับเวลาอัปเดตทุกวินาที
+# =====================================
 
 @st.fragment(run_every="1s")
-def game_screen():
+def timer_display():
 
     elapsed = int(
         time.time() - st.session_state.start_time
     )
 
-    col1, col2, col3 = st.columns(3)
+    st.metric("⏱ เวลาที่ใช้", format_time(elapsed))
 
-    col1.metric("⏱ เวลา", format_time(elapsed))
-    col2.metric("⭐ คะแนน", st.session_state.score)
-    col3.metric(
-        "ข้อ",
-        f"{st.session_state.current + 1}/{TOTAL_QUESTIONS}"
+
+# =====================================
+# หัวเว็บไซต์
+# =====================================
+
+st.title("⚛️ Chemistry Match")
+st.caption("เกมเรียนรู้และจับคู่ธาตุเคมี")
+
+# =====================================
+# หน้าเมนูหลัก
+# =====================================
+
+if st.session_state.screen == "menu":
+
+    st.subheader("🏠 เมนูหลัก")
+
+    st.write("ยินดีต้อนรับสู่เกม Chemistry Match")
+
+    st.divider()
+
+    if st.button(
+        "📚 เรียนรู้สมบัติของธาตุ",
+        use_container_width=True
+    ):
+
+        st.session_state.screen = "learning"
+        st.rerun()
+
+    if st.button(
+        "⚛️ จับคู่ตัวย่อธาตุ",
+        use_container_width=True
+    ):
+
+        start_game("symbol")
+
+    if st.button(
+        "🧪 จับคู่เลขมวล",
+        use_container_width=True
+    ):
+
+        start_game("mass")
+
+
+# =====================================
+# หน้าเรียนรู้
+# =====================================
+
+elif st.session_state.screen == "learning":
+
+    st.subheader("📚 เรียนรู้สมบัติของธาตุ")
+
+    st.write("เลือกธาตุที่ต้องการศึกษา")
+
+    selected = st.selectbox(
+        "เลือกธาตุ",
+        ELEMENTS,
+        format_func=lambda e: f"{ELEMENTS.index(e)+1}. {e[0]} - {e[1]}"
     )
 
+    symbol, name, mass = selected
+
+    info = ELEMENT_INFO[symbol]
+
+    atomic_number = ELEMENTS.index(selected) + 1
+
+    st.markdown(
+        f"""
+        <div class="element-card">
+            <div class="element-symbol">{symbol}</div>
+            <h2>{name}</h2>
+            <p>เลขอะตอม {atomic_number}</p>
+            <p>เลขมวลที่ใช้ในเกม {mass}</p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.markdown("### 🔬 ข้อมูลทั่วไป")
+
+    st.markdown(
+        f"""
+        <div class="info-card">
+            <b>ประเภท:</b> {info['type']}<br><br>
+            <b>สถานะที่อุณหภูมิห้อง:</b> {info['state']}<br><br>
+            <b>สี:</b> {info['color']}
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.markdown("### 🧪 สมบัติสำคัญ")
+
+    st.info(info["property"])
+
+    st.markdown("### 💡 ประโยชน์")
+
+    st.success(info["use"])
+
+    st.divider()
+
+    if st.button("🏠 กลับเมนูหลัก", use_container_width=True):
+
+        st.session_state.screen = "menu"
+        st.rerun()
+
+
+# =====================================
+# หน้าเกม
+# =====================================
+
+elif st.session_state.screen == "game":
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        timer_display()
+
+    with col2:
+        st.metric(
+            "⭐ คะแนน",
+            st.session_state.score
+        )
+
     st.progress(
-        (st.session_state.current + 1) / TOTAL_QUESTIONS
+        (st.session_state.current + 1) / TOTAL
+    )
+
+    st.write(
+        f"ข้อที่ {st.session_state.current + 1} / {TOTAL}"
     )
 
     item = st.session_state.questions[
@@ -224,18 +534,25 @@ def game_screen():
     ]
 
     if st.session_state.mode == "symbol":
+
         st.subheader("⚛️ จับคู่ตัวย่อธาตุ")
+
         st.write("เลือกชื่อธาตุที่ตรงกับตัวย่อ")
+
         question = item[0]
+
     else:
+
         st.subheader("🧪 จับคู่เลขมวล")
+
         st.write("เลือกชื่อธาตุที่ตรงกับเลขมวล")
+
         question = str(item[2])
 
     st.markdown(
         f"""
-        <div class="question-box">
-            <div class="question-text">{question}</div>
+        <div class="element-card">
+            <div class="element-symbol">{question}</div>
         </div>
         """,
         unsafe_allow_html=True
@@ -245,112 +562,91 @@ def game_screen():
 
     cols = st.columns(2)
 
-    for i, option in enumerate(st.session_state.options):
+    for i, option in enumerate(
+        st.session_state.options
+    ):
+
         with cols[i % 2]:
+
             if st.button(
                 option[1],
                 key=f"answer_{st.session_state.current}_{i}",
                 use_container_width=True,
                 disabled=st.session_state.answered
             ):
+
                 check_answer(option[1])
                 st.rerun()
 
     if st.session_state.answered:
+
         if st.session_state.selected == item[1]:
-            st.success("✅ ถูกต้อง! +10 คะแนน")
+
+            st.success("✅ ถูกต้อง! ได้รับ 10 คะแนน")
+
         else:
-            st.error(f"❌ คำตอบที่ถูกต้องคือ {item[1]}")
 
-        label = (
-            "🏆 ดูผลคะแนน"
-            if st.session_state.current == TOTAL_QUESTIONS - 1
-            else "ข้อต่อไป ➜"
-        )
+            st.error(
+                f"❌ คำตอบที่ถูกต้องคือ {item[1]}"
+            )
 
-        if st.button(label, type="primary", use_container_width=True):
+        if st.button(
+            "ข้อต่อไป ➜",
+            type="primary",
+            use_container_width=True
+        ):
+
             next_question()
 
-    if st.button("🏠 กลับเมนู"):
+    if st.button("🏠 กลับเมนูหลัก"):
+
         st.session_state.screen = "menu"
         st.rerun()
 
 
-# ==================================================
-# หน้าหลัก
-# ==================================================
-
-st.title("⚛️ Chemistry Match")
-st.caption("เกมจับคู่ธาตุเคมี")
-
-
-# ---------------- เมนู ----------------
-
-if st.session_state.screen == "menu":
-
-    st.subheader("เลือกหมวดเกมที่ต้องการเล่น")
-    st.write("สุ่มธาตุ 10 ตัวจาก 20 ธาตุแรก")
-
-    if st.button(
-        "⚛️ จับคู่ตัวย่อธาตุ",
-        use_container_width=True
-    ):
-        start_game("symbol")
-
-    if st.button(
-        "🧪 จับคู่เลขมวล",
-        use_container_width=True
-    ):
-        start_game("mass")
-
-
-# ---------------- เกม ----------------
-
-elif st.session_state.screen == "game":
-
-    game_screen()
-
-
-# ---------------- สรุปผล ----------------
+# =====================================
+# หน้าสรุปคะแนน
+# =====================================
 
 elif st.session_state.screen == "result":
 
     st.subheader("🏆 จบเกมแล้ว!")
 
-    st.markdown(
-        '<div class="result-box">',
-        unsafe_allow_html=True
-    )
+    st.markdown("### สรุปผลการเล่น")
 
     st.metric(
         "⭐ คะแนนรวม",
         f"{st.session_state.score}/100"
     )
 
-    st.write(
-        f"✅ ตอบถูก: {st.session_state.correct}/10 ข้อ"
+    st.metric(
+        "✅ ตอบถูก",
+        f"{st.session_state.correct}/10"
     )
 
-    st.write(
-        f"❌ ตอบผิด: {st.session_state.wrong} ข้อ"
+    st.metric(
+        "❌ ตอบผิด",
+        st.session_state.wrong
     )
 
-    st.write(
-        "⏱ เวลาที่ใช้: "
-        + format_time(st.session_state.final_time)
+    st.metric(
+        "⏱ เวลาที่ใช้",
+        format_time(st.session_state.final_time)
     )
 
-    st.markdown("</div>", unsafe_allow_html=True)
+    st.divider()
 
     if st.button(
         "🔄 เล่นอีกครั้ง",
         use_container_width=True
     ):
+
         start_game(st.session_state.mode)
 
     if st.button(
-        "🏠 กลับไปเลือกโหมด",
+        "🏠 กลับเมนูหลัก",
         use_container_width=True
     ):
+
         st.session_state.screen = "menu"
         st.rerun()
