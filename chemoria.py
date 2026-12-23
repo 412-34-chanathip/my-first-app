@@ -1,173 +1,272 @@
 
-<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chemistry Match Game</title>
+import streamlit as st
+import random
+import time
+
+st.set_page_config(
+    page_title="Chemistry Match",
+    page_icon="⚛️",
+    layout="centered"
+)
+
+ELEMENTS = [
+    ("H", "Hydrogen", 1),
+    ("He", "Helium", 4),
+    ("Li", "Lithium", 7),
+    ("Be", "Beryllium", 9),
+    ("B", "Boron", 11),
+    ("C", "Carbon", 12),
+    ("N", "Nitrogen", 14),
+    ("O", "Oxygen", 16),
+    ("F", "Fluorine", 19),
+    ("Ne", "Neon", 20),
+    ("Na", "Sodium", 23),
+    ("Mg", "Magnesium", 24),
+    ("Al", "Aluminium", 27),
+    ("Si", "Silicon", 28),
+    ("P", "Phosphorus", 31),
+    ("S", "Sulfur", 32),
+    ("Cl", "Chlorine", 35),
+    ("Ar", "Argon", 40),
+    ("K", "Potassium", 39),
+    ("Ca", "Calcium", 40)
+]
+
+st.markdown("""
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#d9f0ff,#eadfff);color:#17366b;text-align:center}
-.container{max-width:900px;margin:24px auto;padding:14px}
-.screen{display:none;background:white;padding:26px;border-radius:24px;box-shadow:0 5px 20px #809acb55}
-.screen.active{display:block}
-h1{color:#1260bd}
-button{border:0;border-radius:15px;padding:14px 22px;margin:9px;font-size:18px;font-weight:bold;cursor:pointer}
-.mode-btn{width:80%;max-width:400px;background:#bce5ff;color:#164c91;border:3px solid #459ce8}
-.mass-btn{background:#e4caff;border-color:#a46bd9}
-.info{display:flex;justify-content:space-around;flex-wrap:wrap;background:#e8f4ff;border-radius:15px;padding:14px;margin-bottom:18px;font-weight:bold}
-.question-card{background:#d6edff;border:4px solid #3b91df;border-radius:20px;padding:25px;margin:18px auto;max-width:380px}
-.question{font-size:54px;font-weight:bold}
-.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:600px;margin:auto}
-.answer-btn{background:#f0e6ff;border:3px solid #a77be0;color:#293e72;min-height:76px}
-.answer-btn:disabled{cursor:default}
-.correct{background:#8ce58b!important}
-.wrong{background:#ffaaaa!important}
-#feedback{font-size:21px;font-weight:bold;margin:18px;min-height:28px}
-.next-btn{background:#3187ed;color:white}
-.result-box{background:#e6f6ff;border-radius:18px;padding:20px;margin:18px;font-size:21px;line-height:2}
-.restart-btn{background:#68d64c;color:white}
-.menu-btn{background:#a67ae5;color:white}
-@media(max-width:520px){.screen{padding:16px}h1{font-size:27px}.question{font-size:44px}}
+.stApp {
+    background: linear-gradient(135deg,#d9f0ff,#eadfff);
+}
+h1 {
+    color: #1260bd;
+    text-align: center;
+}
+.question {
+    background: #d6edff;
+    border: 3px solid #3b91df;
+    border-radius: 20px;
+    padding: 35px;
+    text-align: center;
+    font-size: 55px;
+    font-weight: bold;
+    color: #17366b;
+}
 </style>
-</head>
-<body>
-<div class="container">
+""", unsafe_allow_html=True)
 
-<section id="menuScreen" class="screen active">
-<h1>⚛️ Chemistry Match</h1>
-<h2>เกมจับคู่ธาตุเคมี</h2>
-<p>เลือกหมวดเกมที่ต้องการเล่น</p>
-<button class="mode-btn" onclick="startGame('symbol')">⚛️ จับคู่ตัวย่อธาตุ</button><br>
-<button class="mode-btn mass-btn" onclick="startGame('mass')">🧪 จับคู่เลขมวล</button>
-</section>
 
-<section id="gameScreen" class="screen">
-<h1>⚛️ Chemistry Match</h1>
-<div class="info">
-<span>⏱ เวลา: <span id="timer">00:00</span></span>
-<span>⭐ คะแนน: <span id="score">0</span></span>
-<span>ข้อ: <span id="progress">1/10</span></span>
-</div>
-<h2 id="modeTitle"></h2>
-<p id="instruction">เลือกคำตอบที่ตรงกับโจทย์</p>
-<div class="question-card"><div id="question" class="question"></div></div>
-<div id="answers" class="answers"></div>
-<div id="feedback"></div>
-<button id="nextBtn" class="next-btn" style="display:none" onclick="nextQuestion()">ข้อต่อไป</button>
-</section>
+def init_game():
+    st.session_state.screen = "menu"
+    st.session_state.mode = ""
+    st.session_state.questions = []
+    st.session_state.current = 0
+    st.session_state.score = 0
+    st.session_state.correct = 0
+    st.session_state.wrong = 0
+    st.session_state.answered = False
+    st.session_state.start_time = 0
+    st.session_state.options = []
 
-<section id="resultScreen" class="screen">
-<h1>🏆 จบเกมแล้ว!</h1>
-<h2>สรุปผลการเล่น</h2>
-<div class="result-box">
-⭐ คะแนนรวม: <strong id="finalScore">0</strong> คะแนน<br>
-✅ ตอบถูก: <strong id="correctCount">0</strong> / 10 ข้อ<br>
-❌ ตอบผิด: <strong id="wrongCount">0</strong> ข้อ<br>
-⏱ เวลาที่ใช้: <strong id="finalTime">00:00</strong>
-</div>
-<button class="restart-btn" onclick="replayGame()">🔄 เล่นอีกครั้ง</button>
-<button class="menu-btn" onclick="showMenu()">🏠 กลับไปเลือกโหมด</button>
-</section>
 
-</div>
-<script>
-const elements=[
-["H","Hydrogen",1],["He","Helium",4],
-["Li","Lithium",7],["Be","Beryllium",9],
-["B","Boron",11],["C","Carbon",12],
-["N","Nitrogen",14],["O","Oxygen",16],
-["F","Fluorine",19],["Ne","Neon",20],
-["Na","Sodium",23],["Mg","Magnesium",24],
-["Al","Aluminium",27],["Si","Silicon",28],
-["P","Phosphorus",31],["S","Sulfur",32],
-["Cl","Chlorine",35],["Ar","Argon",40],
-["K","Potassium",39],["Ca","Calcium",40]
-].map(([symbol,name,mass])=>({symbol,name,mass}));
+if "screen" not in st.session_state:
+    init_game()
 
-const totalQuestions=10,pointsPerQuestion=10;
-let mode="",questions=[],current=0,score=0,correct=0,wrong=0,startTime=0,timerInterval=null,answered=false;
 
-function showScreen(id){
- document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
- document.getElementById(id).classList.add("active");
-}
-function shuffle(array){
- let a=[...array];
- for(let i=a.length-1;i>0;i--){
-  let j=Math.floor(Math.random()*(i+1));
-  [a[i],a[j]]=[a[j],a[i]];
- }
- return a;
-}
-function formatTime(s){
- return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
-}
-function startGame(selectedMode){
- mode=selectedMode;score=0;correct=0;wrong=0;current=0;
- questions=shuffle(elements).slice(0,totalQuestions);
- document.getElementById("modeTitle").textContent=mode==="symbol"?"จับคู่ตัวย่อธาตุ":"จับคู่เลขมวล";
- document.getElementById("instruction").textContent=mode==="symbol"?"เลือกชื่อธาตุที่ตรงกับตัวย่อ":"เลือกชื่อธาตุที่ตรงกับเลขมวล";
- document.getElementById("score").textContent=0;
- showScreen("gameScreen");startTimer();showQuestion();
-}
-function startTimer(){
- clearInterval(timerInterval);startTime=Date.now();
- timerInterval=setInterval(()=>{
-  document.getElementById("timer").textContent=formatTime(Math.floor((Date.now()-startTime)/1000));
- },1000);
-}
-function showQuestion(){
- answered=false;
- document.getElementById("progress").textContent=(current+1)+"/10";
- document.getElementById("feedback").textContent="";
- document.getElementById("nextBtn").style.display="none";
- document.getElementById("nextBtn").textContent=current===9?"ดูผลคะแนน 🏆":"ข้อต่อไป ➜";
- const item=questions[current];
- document.getElementById("question").textContent=mode==="symbol"?item.symbol:item.mass;
- const options=shuffle([item,...shuffle(elements.filter(e=>e!==item)).slice(0,3)]);
- const area=document.getElementById("answers");area.innerHTML="";
- options.forEach(option=>{
-  const btn=document.createElement("button");
-  btn.className="answer-btn";btn.textContent=option.name;
-  btn.onclick=()=>checkAnswer(btn,option);
-  area.appendChild(btn);
- });
-}
-function checkAnswer(button,selected){
- if(answered)return;
- answered=true;
- const item=questions[current];
- document.querySelectorAll(".answer-btn").forEach(b=>b.disabled=true);
- if(selected===item){
-  score+=pointsPerQuestion;correct++;
-  button.classList.add("correct");
-  document.getElementById("feedback").textContent="✅ ถูกต้อง! +10 คะแนน";
- }else{
-  wrong++;button.classList.add("wrong");
-  document.querySelectorAll(".answer-btn").forEach(b=>{
-   if(b.textContent===item.name)b.classList.add("correct");
-  });
-  document.getElementById("feedback").textContent="❌ คำตอบคือ "+item.name;
- }
- document.getElementById("score").textContent=score;
- document.getElementById("nextBtn").style.display="inline-block";
-}
-function nextQuestion(){
- current++;
- if(current<totalQuestions)showQuestion();
- else endGame();
-}
-function endGame(){
- clearInterval(timerInterval);
- document.getElementById("finalScore").textContent=score;
- document.getElementById("correctCount").textContent=correct;
- document.getElementById("wrongCount").textContent=wrong;
- document.getElementById("finalTime").textContent=formatTime(Math.floor((Date.now()-startTime)/1000));
- showScreen("resultScreen");
-}
-function replayGame(){startGame(mode);}
-function showMenu(){clearInterval(timerInterval);showScreen("menuScreen");}
-</script>
-</body>
-</html>
+def start_game(mode):
+    pool = ELEMENTS[:]
+
+    if mode == "mass":
+        unique = {}
+        for e in pool:
+            unique.setdefault(e[2], e)
+        pool = list(unique.values())
+
+    st.session_state.mode = mode
+    st.session_state.questions = random.sample(pool, 10)
+    st.session_state.current = 0
+    st.session_state.score = 0
+    st.session_state.correct = 0
+    st.session_state.wrong = 0
+    st.session_state.answered = False
+    st.session_state.start_time = time.time()
+    st.session_state.screen = "game"
+    make_options()
+    st.rerun()
+
+
+def make_options():
+    item = st.session_state.questions[
+        st.session_state.current
+    ]
+
+    others = [
+        e for e in ELEMENTS
+        if e[1] != item[1]
+    ]
+
+    choices = random.sample(others, 3) + [item]
+    random.shuffle(choices)
+
+    st.session_state.options = choices
+
+
+def check_answer(name):
+    if st.session_state.answered:
+        return
+
+    item = st.session_state.questions[
+        st.session_state.current
+    ]
+
+    st.session_state.answered = True
+    st.session_state.selected = name
+
+    if name == item[1]:
+        st.session_state.score += 10
+        st.session_state.correct += 1
+    else:
+        st.session_state.wrong += 1
+
+
+def next_question():
+    st.session_state.current += 1
+    st.session_state.answered = False
+
+    if st.session_state.current >= 10:
+        st.session_state.screen = "result"
+        st.session_state.final_time = int(
+            time.time() - st.session_state.start_time
+        )
+    else:
+        make_options()
+
+    st.rerun()
+
+
+def format_time(seconds):
+    return f"{seconds // 60:02d}:{seconds % 60:02d}"
+
+
+# ---------------- MENU ----------------
+
+if st.session_state.screen == "menu":
+
+    st.title("⚛️ Chemistry Match")
+    st.subheader("เกมจับคู่ธาตุเคมี")
+
+    st.write("เลือกหมวดเกมที่ต้องการเล่น")
+
+    if st.button("⚛️ จับคู่ตัวย่อธาตุ",
+                 use_container_width=True):
+        start_game("symbol")
+
+    if st.button("🧪 จับคู่เลขมวล",
+                 use_container_width=True):
+        start_game("mass")
+
+
+# ---------------- GAME ----------------
+
+elif st.session_state.screen == "game":
+
+    elapsed = int(
+        time.time() - st.session_state.start_time
+    )
+
+    c1, c2, c3 = st.columns(3)
+
+    c1.metric("⏱ เวลา", format_time(elapsed))
+    c2.metric("⭐ คะแนน", st.session_state.score)
+    c3.metric(
+        "ข้อ",
+        f"{st.session_state.current + 1}/10"
+    )
+
+    item = st.session_state.questions[
+        st.session_state.current
+    ]
+
+    if st.session_state.mode == "symbol":
+        st.subheader("จับคู่ตัวย่อธาตุ")
+        st.write("เลือกชื่อธาตุที่ตรงกับตัวย่อ")
+        question = item[0]
+
+    else:
+        st.subheader("จับคู่เลขมวล")
+        st.write("เลือกชื่อธาตุที่ตรงกับเลขมวล")
+        question = str(item[2])
+
+    st.markdown(
+        f'<div class="question">{question}</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write("### เลือกคำตอบ")
+
+    cols = st.columns(2)
+
+    for i, option in enumerate(
+        st.session_state.options
+    ):
+        with cols[i % 2]:
+            if st.button(
+                option[1],
+                key=f"answer_{st.session_state.current}_{i}",
+                use_container_width=True,
+                disabled=st.session_state.answered
+            ):
+                check_answer(option[1])
+                st.rerun()
+
+    if st.session_state.answered:
+
+        if st.session_state.selected == item[1]:
+            st.success("✅ ถูกต้อง! +10 คะแนน")
+        else:
+            st.error(f"❌ คำตอบคือ {item[1]}")
+
+        if st.button(
+            "ข้อต่อไป ➜",
+            type="primary",
+            use_container_width=True
+        ):
+            next_question()
+
+    if st.button("🏠 กลับเมนู"):
+        st.session_state.screen = "menu"
+        st.rerun()
+
+
+# ---------------- RESULT ----------------
+
+elif st.session_state.screen == "result":
+
+    st.title("🏆 จบเกมแล้ว!")
+    st.subheader("สรุปผลการเล่น")
+
+    st.metric(
+        "⭐ คะแนนรวม",
+        f"{st.session_state.score}/100"
+    )
+
+    st.write(
+        f"✅ ตอบถูก: {st.session_state.correct}/10 ข้อ"
+    )
+
+    st.write(
+        f"❌ ตอบผิด: {st.session_state.wrong} ข้อ"
+    )
+
+    st.write(
+        "⏱ เวลาที่ใช้: "
+        + format_time(st.session_state.final_time)
+    )
+
+    if st.button("🔄 เล่นอีกครั้ง",
+                 use_container_width=True):
+        start_game(st.session_state.mode)
+
+    if st.button("🏠 กลับไปเลือกโหมด",
+                 use_container_width=True):
+        st.session_state.screen = "menu"
+        st.rerun()
